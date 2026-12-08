@@ -1,0 +1,4 @@
+cin, cout 이용할때에는
+ios::sync_with_stdio(0);
+cin.tie(0);
+두개 해줘야 입출력으로 인한 시간초과가 나지 않는다.
