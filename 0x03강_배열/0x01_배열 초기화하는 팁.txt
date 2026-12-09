@@ -1,0 +1,13 @@
+int a[21];
+int b[21][21];
+
+memset(a, 0, sizeof a);
+<- memset은 실수할 여지가 있어 비추
+
+for문으로 직접 초기화
+<- 무난
+
+#include <algorithm>
+fill(a, a+21, 0);
+for(int i=0; i<21; i++) fill(b[i], b[i]+21, 0);
+<- 간단해서 추천
