@@ -1,0 +1,14 @@
+list<int> L = {1,2};
+list<int>::iterator t = L.begin(); // 1의 주소
+L.push_front(0);
+L.push_back(3);
+cout << *t; // 1
+L.insert(t, 6) // t가 가리키는 곳 앞에 6을 삽입 -> 0 6 1 2 3
+t++; // (t는 2를 가리킴)
+t = L.erase(t); // t가 가리키는 값을 제거, t는 이제 그 다음원소인 3을 가리킴
+
+순회
+for(auto i : L) cout << i;
+for(list<int>::iterator it = L.begin(); it != L.end(); it++) cout << *it;
+
+STL list는 더미 노드가 '맨 끝'에 있다고 생각하면 iterator 관리하기 쉽다
