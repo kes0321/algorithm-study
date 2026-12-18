@@ -1,0 +1,10 @@
+a^b mod m을 구하려면?
+
+using ll = long long;
+ll func1(ll a, ll b, ll m) {
+    ll r = 1;
+    while(b--) {
+        r = a * r % m;
+    }
+    return r;
+}
