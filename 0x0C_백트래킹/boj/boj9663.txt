@@ -1,0 +1,82 @@
+첫시도 시간초과 났다.
+
+1) 핵심 병목 개선
+for(int i=start_x; i<n; i++) {
+    for(int j=0; j<n; j++) {
+        if(can({i,j})) {
+            board[i][j] = 1;
+            func(k+1, i+1);
+            board[i][j] = 0;
+        }
+    }
+}
+처음엔 이런식으로 구현했는데, 생각해보면 N*N 보드에 N개의 퀸을 두려면, 각 행에 반드시 1개의 퀸이 있어야 한다. 그러므로 바깥쪽 for문을 생략해도 된다.
+(생략하지 않으면, 한 행을 건너뛰고 그 다음행부터 시도해보는 탐색의 가지가 생겨나는데, 사실 이 가지들은 더 갈 필요 없이 N개의 퀸을 채우는 게 불가능하니 끝내도 됨)
+그러므로 여기서 row번호=k를 적용하면
+for(int j=0; j<n; j++) {
+    if(can({k,j})) {
+        board[k][j] = 1;
+        func(k+1);
+        board[k][j] = 0;
+    }
+}
+만 남겨도 충분하다.
+
+2) can함수 최적화
+일단 최초의 can함수는 어떤 좌표에 대해 위, 아래, 대각선 모두를 탐색하지만 시간초과가 날 수 있다.
+그런데 앞서 살펴봤듯 어떤 상태에서 지금 놓을 후보인 좌표의 '아래쪽'에는 아직 퀸이 없다. 그리고 지금 놓을 후보 행에도 퀸은 없다. 즉 가로는 체크안해도 된다.
+따라서 해당부분을 지워준다.
+bool can(pair<int, int> coor) {
+    // board[coor]에 퀸을놓을수있는지?
+    int x=coor.first; int y=coor.second;
+    for(int i=0; i<x; i++) {
+        if(i == x) continue;
+        if(board[i][y]) return 0;
+    }
+
+    int i=1;
+    while(x-i >= 0 && y-i >= 0) {
+        if(board[x-i][y-i]) return 0;
+        i++;
+    }
+    i=1;
+    while(x-i >= 0 && y+i < n) {
+        if(board[x-i][y+i]) return 0;
+        i++;
+    }
+    return 1;
+}
+
+사실 이건 본질적인 해결방법이 아니다. can을 O(N)에서 O(1)로 줄일 방법이 있다.
+실제로 board를 보면서 하는 게 아니라, 논리적으로 생각해보는 것이다.
+어떤 [x,y]에 퀸을 놓을 때 다음의 위치에 퀸이 있는 경우에는 놓는 것이 불가능하다,
+[x+i,y] (즉 y들이 동일), [x, y+i] (즉 x들이 동일), [x+i, y+i] (즉x-y값들이 동일; 단 0이상 30이하로 만들기위해 +n-1 해주면 x-y+n-1값들이 동일 (<=30)), [x+i, y-i] (즉 x+y값들이 동일 (<=30))
+하다는 걸 알 수 있다. 그런데 앞서 봤듯 그 열에는 퀸이 반드시 없으므로 두번째거는 항상 '둘수있다'
+y, x+y, x-y+n-1 라면 둘 수 없다. 각각을 1차원 bool배열로 만들어 유지하면 O(1)에 x,y에 퀸을 둘 수 있는지 없는지 체크할 수 있다.
+bool used1[15];
+bool used2[30];
+bool used3[30];
+true일때 둘 수 없다.
+
+이러면 board배열도 필요없어짐
+void func(int k) {
+    if(k == n) {
+        cnt++;
+        return;
+    }
+    
+    for(int j=0; j<n; j++) {
+        if(used1[j] || used2[k+j] || used3[k-j+n-1]) continue;
+
+        used1[j] = 1;
+        used2[k+j] = 1;
+        used3[k-j+n-1] = 1;
+
+        func(k+1);
+        
+        used1[j] = 0;
+        used2[k+j] = 0;
+        used3[k-j+n-1] = 0;
+    }
+}
+can()을 없애고 이렇게 바꿔주었다.
